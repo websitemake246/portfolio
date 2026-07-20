@@ -245,7 +245,41 @@ section{position:relative;z-index:1;padding:5rem 2rem;max-width:1200px;margin:0 
 .skill-card i{font-size:1.8rem;margin-bottom:.5rem;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .skill-card span{display:block;font-size:.8rem;color:var(--text2)}
 
-/* Contact */
+/* ===== TIC TAC TOE ===== */
+.ttt-section{
+  position:relative;z-index:1;padding:5rem 2rem;max-width:1200px;margin:0 auto;
+}
+.ttt-container{
+  max-width:400px;margin:0 auto;text-align:center;
+}
+.ttt-board{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin:1.5rem auto;max-width:320px;
+}
+.ttt-cell{
+  aspect-ratio:1;background:var(--bg2);border:1px solid rgba(168,85,247,.2);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;cursor:pointer;transition:.3s;font-family:'Orbitron',monospace;
+  min-height:90px;
+}
+.ttt-cell:hover{background:rgba(168,85,247,.1);border-color:var(--primary)}
+.ttt-cell.x{color:var(--primary);text-shadow:0 0 20px rgba(168,85,247,.5)}
+.ttt-cell.o{color:var(--secondary);text-shadow:0 0 20px rgba(6,182,212,.5)}
+.ttt-status{
+  font-size:1.1rem;margin-bottom:1rem;color:var(--text);min-height:1.8rem;
+}
+.ttt-reset{
+  padding:.6rem 1.8rem;background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;border:none;border-radius:50px;cursor:pointer;font-weight:600;
+  transition:.3s;font-family:'Poppins',sans-serif;margin-top:.5rem;
+}
+.ttt-reset:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+.ttt-score{display:flex;justify-content:center;gap:2rem;margin-bottom:1rem;font-size:.9rem}
+.ttt-score span{color:var(--text2)}
+.ttt-score .x-score{color:var(--primary);font-weight:700}
+.ttt-score .o-score{color:var(--secondary);font-weight:700}
+
+/* ===== CONTACT SECTION ===== */
 .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;max-width:750px;margin:0 auto}
 .contact-card{
   background:var(--bg2);border:1px solid rgba(168,85,247,.1);border-radius:12px;
@@ -377,6 +411,31 @@ footer{position:relative;z-index:1;text-align:center;padding:2rem;border-top:1px
   </div>
 </section>
 
+<!-- TIC TAC TOE -->
+<section class="ttt-section" id="game">
+  <h2 class="section-title">🎮 <span>Play</span></h2>
+  <p class="section-sub">Kill some time</p>
+  <div class="ttt-container">
+    <div class="ttt-score">
+      <span>You (<span class="x-score" id="xScore">0</span>)</span>
+      <span>Bot (<span class="o-score" id="oScore">0</span>)</span>
+    </div>
+    <div class="ttt-status" id="tttStatus">Your turn (X)</div>
+    <div class="ttt-board" id="tttBoard">
+      <div class="ttt-cell" data-i="0" onclick="tttMove(this)"></div>
+      <div class="ttt-cell" data-i="1" onclick="tttMove(this)"></div>
+      <div class="ttt-cell" data-i="2" onclick="tttMove(this)"></div>
+      <div class="ttt-cell" data-i="3" onclick="tttMove(this)"></div>
+      <div class="ttt-cell" data-i="4" onclick="tttMove(this)"></div>
+      <div class="ttt-cell" data-i="5" onclick="tttMove(this)"></div>
+      <div class="ttt-cell" data-i="6" onclick="tttMove(this)"></div>
+      <div class="ttt-cell" data-i="7" onclick="tttMove(this)"></div>
+      <div class="ttt-cell" data-i="8" onclick="tttMove(this)"></div>
+    </div>
+    <button class="ttt-reset" onclick="tttReset()">↻ Play Again</button>
+  </div>
+</section>
+
 <!-- CONTACT -->
 <section id="contact">
   <h2 class="section-title">📬 <span>Contact</span></h2>
@@ -490,6 +549,89 @@ setInterval(() => {
   }
 }, 8000);
 
+// ===== NAV LINK TO GAME SECTION =====
+// Add game to nav
+document.querySelector('.nav-links').insertAdjacentHTML('beforeend','<li><a href="#game">Game</a></li>');
+
+// ===== TIC TAC TOE =====
+let tttBoard = ['','','','','','','','',''];
+let tttTurn = 'X';
+let tttScores = {X: 0, O: 0};
+let tttGameOver = false;
+const tttWin = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+function tttMove(el){
+  if(tttGameOver || tttTurn !== 'X') return;
+  const i = parseInt(el.dataset.i);
+  if(tttBoard[i]) return;
+  tttBoard[i] = 'X';
+  el.textContent = 'X';
+  el.classList.add('x');
+  if(tttCheck('X')){ tttEnd('You win! 🎉'); return; }
+  if(tttBoard.every(c=>c)){ tttEnd("Draw!"); return; }
+  tttTurn = 'O';
+  document.getElementById('tttStatus').textContent = 'Bot thinking...';
+  setTimeout(tttBot, 500);
+}
+
+function tttBot(){
+  if(tttGameOver) return;
+  // Win if possible
+  for(let [a,b,c] of tttWin){
+    if(tttBoard[a]==='O'&&tttBoard[b]==='O'&&!tttBoard[c]){tttPlace(c);return}
+    if(tttBoard[a]==='O'&&tttBoard[c]==='O'&&!tttBoard[b]){tttPlace(b);return}
+    if(tttBoard[b]==='O'&&tttBoard[c]==='O'&&!tttBoard[a]){tttPlace(a);return}
+  }
+  // Block player win
+  for(let [a,b,c] of tttWin){
+    if(tttBoard[a]==='X'&&tttBoard[b]==='X'&&!tttBoard[c]){tttPlace(c);return}
+    if(tttBoard[a]==='X'&&tttBoard[c]==='X'&&!tttBoard[b]){tttPlace(b);return}
+    if(tttBoard[b]==='X'&&tttBoard[c]==='X'&&!tttBoard[a]){tttPlace(a);return}
+  }
+  // Center
+  if(!tttBoard[4]){tttPlace(4);return}
+  // Random empty
+  const empty = tttBoard.map((c,i)=>c?'':i).filter(c=>c!=='');
+  if(empty.length){tttPlace(empty[Math.floor(Math.random()*empty.length)]);return}
+}
+
+function tttPlace(i){
+  tttBoard[i] = 'O';
+  document.querySelector(`.ttt-cell[data-i="${i}"]`).textContent = 'O';
+  document.querySelector(`.ttt-cell[data-i="${i}"]`).classList.add('o');
+  if(tttCheck('O')){ tttEnd('Bot wins! 🤖'); return; }
+  if(tttBoard.every(c=>c)){ tttEnd("Draw!"); return; }
+  tttTurn = 'X';
+  document.getElementById('tttStatus').textContent = 'Your turn (X)';
+}
+
+function tttCheck(p){
+  return tttWin.some(([a,b,c]) => tttBoard[a]===p&&tttBoard[b]===p&&tttBoard[c]===p);
+}
+
+function tttEnd(msg){
+  tttGameOver = true;
+  document.getElementById('tttStatus').textContent = msg + ' Game over.';
+  if(msg.includes('win')) tttScores[tttTurn === 'X' ? 'X' : 'O']++;
+  document.getElementById('xScore').textContent = tttScores.X;
+  document.getElementById('oScore').textContent = tttScores.O;
+}
+
+function tttReset(){
+  tttBoard = ['','','','','','','','',''];
+  tttTurn = 'X';
+  tttGameOver = false;
+  document.getElementById('tttStatus').textContent = 'Your turn (X)';
+  document.querySelectorAll('.ttt-cell').forEach(c => {
+    c.textContent = '';
+    c.classList.remove('x','o');
+  });
+}
+
 // ===== SMOOTH SCROLL =====
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   a.addEventListener('click',e=>{
@@ -500,7 +642,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
 
 // ===== ACTIVE NAV =====
 window.addEventListener('scroll',()=>{
-  const ss=document.querySelectorAll('section,.hero');
+  const ss=document.querySelectorAll('section,.hero,.ttt-section');
   const nl=document.querySelectorAll('.nav-links a');
   let cur='';
   ss.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.getAttribute('id')||'home'});
