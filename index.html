@@ -279,6 +279,41 @@ section{position:relative;z-index:1;padding:5rem 2rem;max-width:1200px;margin:0 
 .ttt-score .x-score{color:var(--primary);font-weight:700}
 .ttt-score .o-score{color:var(--secondary);font-weight:700}
 
+/* ===== MEMORY GAME ===== */
+.mem-section{
+  position:relative;z-index:1;padding:3rem 2rem 5rem;max-width:1200px;margin:0 auto;
+}
+.mem-container{max-width:450px;margin:0 auto;text-align:center}
+.mem-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  margin:1.5rem auto;max-width:380px;
+}
+.mem-card{
+  aspect-ratio:1;background:linear-gradient(135deg,var(--primary),var(--secondary));
+  border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;transition:.4s;transform-style:preserve-3d;min-height:75px;
+  color:transparent;user-select:none;
+}
+.mem-card.flipped{background:var(--bg2);border:1px solid rgba(168,85,247,.3);color:var(--text);transform:rotateY(0)}
+.mem-card.matched{background:rgba(6,182,212,.2);border-color:var(--secondary);color:var(--secondary);cursor:default;animation:matchPop .4s ease}
+@keyframes matchPop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.mem-stats{display:flex;justify-content:center;gap:2rem;margin-bottom:1rem;font-size:.9rem;color:var(--text2)}
+.mem-stats span{font-weight:700}
+.mem-stats .moves{color:var(--primary)}
+.mem-status{font-size:1.1rem;margin-bottom:1rem;color:var(--text);min-height:1.8rem;}
+
+/* ===== GAME TOGGLES ===== */
+.game-tabs{display:flex;justify-content:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+.game-tab{
+  padding:.5rem 1.5rem;border-radius:50px;cursor:pointer;font-weight:600;font-size:.9rem;
+  transition:.3s;border:1px solid rgba(168,85,247,.3);background:transparent;color:var(--text2);
+  font-family:'Poppins',sans-serif;
+}
+.game-tab.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent}
+.game-tab:hover:not(.active){border-color:var(--primary);color:var(--primary)}
+.game-box{display:none}
+.game-box.active{display:block}
+
 /* ===== CONTACT SECTION ===== */
 .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;max-width:750px;margin:0 auto}
 .contact-card{
@@ -411,28 +446,49 @@ footer{position:relative;z-index:1;text-align:center;padding:2rem;border-top:1px
   </div>
 </section>
 
-<!-- TIC TAC TOE -->
+<!-- GAMES -->
 <section class="ttt-section" id="game">
-  <h2 class="section-title">🎮 <span>Play</span></h2>
-  <p class="section-sub">Kill some time</p>
-  <div class="ttt-container">
-    <div class="ttt-score">
-      <span>You (<span class="x-score" id="xScore">0</span>)</span>
-      <span>Bot (<span class="o-score" id="oScore">0</span>)</span>
+  <h2 class="section-title">🎮 <span>Games</span></h2>
+  <p class="section-sub">Keep yourself busy</p>
+  <div class="game-tabs">
+    <div class="game-tab active" onclick="switchGame('ttt',this)">❌ Tic Tac Toe</div>
+    <div class="game-tab" onclick="switchGame('mem',this)">🧠 Memory</div>
+  </div>
+
+  <!-- TIC TAC TOE -->
+  <div class="game-box active" id="gameTtt">
+    <div class="ttt-container">
+      <div class="ttt-score">
+        <span>You (<span class="x-score" id="xScore">0</span>)</span>
+        <span>Bot (<span class="o-score" id="oScore">0</span>)</span>
+      </div>
+      <div class="ttt-status" id="tttStatus">Your turn (X)</div>
+      <div class="ttt-board" id="tttBoard">
+        <div class="ttt-cell" data-i="0" onclick="tttMove(this)"></div>
+        <div class="ttt-cell" data-i="1" onclick="tttMove(this)"></div>
+        <div class="ttt-cell" data-i="2" onclick="tttMove(this)"></div>
+        <div class="ttt-cell" data-i="3" onclick="tttMove(this)"></div>
+        <div class="ttt-cell" data-i="4" onclick="tttMove(this)"></div>
+        <div class="ttt-cell" data-i="5" onclick="tttMove(this)"></div>
+        <div class="ttt-cell" data-i="6" onclick="tttMove(this)"></div>
+        <div class="ttt-cell" data-i="7" onclick="tttMove(this)"></div>
+        <div class="ttt-cell" data-i="8" onclick="tttMove(this)"></div>
+      </div>
+      <button class="ttt-reset" onclick="tttReset()">↻ Play Again</button>
     </div>
-    <div class="ttt-status" id="tttStatus">Your turn (X)</div>
-    <div class="ttt-board" id="tttBoard">
-      <div class="ttt-cell" data-i="0" onclick="tttMove(this)"></div>
-      <div class="ttt-cell" data-i="1" onclick="tttMove(this)"></div>
-      <div class="ttt-cell" data-i="2" onclick="tttMove(this)"></div>
-      <div class="ttt-cell" data-i="3" onclick="tttMove(this)"></div>
-      <div class="ttt-cell" data-i="4" onclick="tttMove(this)"></div>
-      <div class="ttt-cell" data-i="5" onclick="tttMove(this)"></div>
-      <div class="ttt-cell" data-i="6" onclick="tttMove(this)"></div>
-      <div class="ttt-cell" data-i="7" onclick="tttMove(this)"></div>
-      <div class="ttt-cell" data-i="8" onclick="tttMove(this)"></div>
+  </div>
+
+  <!-- MEMORY -->
+  <div class="game-box" id="gameMem">
+    <div class="mem-container">
+      <div class="mem-stats">
+        <span>Moves: <span class="moves" id="memMoves">0</span></span>
+        <span>Matches: <span id="memMatches" style="color:var(--secondary);font-weight:700">0</span>/8</span>
+      </div>
+      <div class="mem-status" id="memStatus">Find the pairs!</div>
+      <div class="mem-grid" id="memGrid"></div>
+      <button class="ttt-reset" onclick="memReset()">↻ New Game</button>
     </div>
-    <button class="ttt-reset" onclick="tttReset()">↻ Play Again</button>
   </div>
 </section>
 
@@ -553,6 +609,65 @@ setInterval(() => {
 // Add game to nav
 document.querySelector('.nav-links').insertAdjacentHTML('beforeend','<li><a href="#game">Game</a></li>');
 
+// ===== GAME SWITCHER =====
+function switchGame(game, el){
+  document.querySelectorAll('.game-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.game-box').forEach(b=>b.classList.remove('active'));
+  document.getElementById('game'+game.charAt(0).toUpperCase()+game.slice(1)).classList.add('active');
+}
+
+// ===== MEMORY GAME =====
+const memEmojis = ['🍎','🍋','🍇','🍒','🍉','🎲','🎯','⭐'];
+let memCards = [], memFlipped = [], memLocked = false, memMoves = 0, memMatched = 0;
+
+function memInit(){
+  memCards = [...memEmojis, ...memEmojis];
+  for(let i=memCards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [memCards[i],memCards[j]]=[memCards[j],memCards[i]];
+  }
+  memRender();
+}
+
+function memRender(){
+  const grid = document.getElementById('memGrid');
+  grid.innerHTML = memCards.map((e,i)=>`<div class="mem-card" data-i="${i}" onclick="memFlip(this)">${e}</div>`).join('');
+  document.getElementById('memMoves').textContent = '0';
+  document.getElementById('memMatches').textContent = '0';
+  document.getElementById('memStatus').textContent = 'Find the pairs!';
+  memMoves = 0; memMatched = 0; memFlipped = []; memLocked = false;
+}
+
+function memFlip(el){
+  if(memLocked || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+  el.classList.add('flipped');
+  memFlipped.push(el);
+  if(memFlipped.length === 2){
+    memLocked = true;
+    memMoves++;
+    document.getElementById('memMoves').textContent = memMoves;
+    if(memFlipped[0].textContent === memFlipped[1].textContent){
+      memFlipped.forEach(c=>c.classList.add('matched'));
+      memMatched++;
+      document.getElementById('memMatches').textContent = memMatched;
+      memFlipped = [];
+      memLocked = false;
+      if(memMatched === 8) document.getElementById('memStatus').textContent = '🎉 You win!';
+    } else {
+      document.getElementById('memStatus').textContent = 'Not a match!';
+      setTimeout(()=>{
+        memFlipped.forEach(c=>c.classList.remove('flipped'));
+        memFlipped = [];
+        memLocked = false;
+        document.getElementById('memStatus').textContent = 'Keep going!';
+      }, 800);
+    }
+  }
+}
+
+function memReset(){memInit();}
+
 // ===== TIC TAC TOE =====
 let tttBoard = ['','','','','','','','',''];
 let tttTurn = 'X';
@@ -633,6 +748,7 @@ function tttReset(){
 }
 
 // ===== SMOOTH SCROLL =====
+memInit();
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
   a.addEventListener('click',e=>{
     e.preventDefault();
